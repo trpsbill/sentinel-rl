@@ -1,0 +1,7 @@
+numpy
+pandas
+gymnasium
+stable-baselines3==2.2.1
+pyyaml
+matplotlib
+tensorboard

@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+
+# Data
+data/raw/*.csv
+data/processed/
+
+# Models
+models/*.zip
+models/*.pt
+models/*.onnx
+
+# Env
+.env
+
+# Docker
+*.log
+
