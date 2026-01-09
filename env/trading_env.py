@@ -2,6 +2,10 @@ import gymnasium as gym
 import numpy as np
 import pandas as pd
 
+FLAT_PENALTY = -0.0002        # cost for doing nothing
+ENTRY_REWARD = 0.002         # reward for good entry
+HOLDING_COST = -0.002        # small time decay
+
 class TradingEnv(gym.Env):
     metadata = {"render_modes": []}
 
@@ -72,7 +76,7 @@ class TradingEnv(gym.Env):
 
     def step(self, action):
         done = False
-        reward = 0.0
+        reward = FLAT_PENALTY if self.position == 0 else 0.0
         info = {}
 
         row = self.data.iloc[self.idx]
@@ -93,6 +97,11 @@ class TradingEnv(gym.Env):
                 self.entry_price = row.close
                 self.time_in_trade = 0
 
+                # Reward momentum-aligned entries
+                if row.ema_9_slope > row.ema_21_slope:
+                    reward += ENTRY_REWARD
+
+
             elif action == self.SELL and self.position == 1:
                 pnl = (row.close - self.entry_price) / self.entry_price
                 reward += pnl
@@ -103,9 +112,10 @@ class TradingEnv(gym.Env):
         # Holding penalty & drawdown shaping
         if self.position == 1:
             unrealized = (row.close - self.entry_price) / self.entry_price
-            reward += unrealized * 0.1      # encourage good holds
+            reward += unrealized * 0.1
             reward -= max(0, -unrealized) * 0.2
-            reward -= 0.01
+            reward += HOLDING_COST
+
             self.time_in_trade += 1
 
         self.idx += 1
