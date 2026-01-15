@@ -6,6 +6,12 @@ FLAT_PENALTY = -0.0002        # cost for doing nothing
 ENTRY_REWARD = 0.002         # reward for good entry
 HOLDING_COST = -0.002        # small time decay
 
+# v3: make holding losers increasingly painful over time
+LOSS_TIME_SCALE = 0.15      # linear time penalty on drawdown
+LOSS_QUADRATIC  = 0.40      # extra penalty for deeper drawdown
+MAX_TIME_NORM   = 60        # normalize time_in_trade to ~1 hour
+
+
 class TradingEnv(gym.Env):
     metadata = {"render_modes": []}
 
@@ -16,7 +22,7 @@ class TradingEnv(gym.Env):
     def __init__(self, csv_path, window=30):
         super().__init__()
 
-        self.data = pd.read_csv(csv_path, parse_dates=["timestamp"])
+        self.data = pd.read_csv(csv_path, parse_dates=["bucket"])
         self.window = window
 
         # Precompute returns
@@ -109,14 +115,28 @@ class TradingEnv(gym.Env):
                 self.entry_price = None
                 self.time_in_trade = 0
 
-        # Holding penalty & drawdown shaping
+        # Holding penalty & drawdown shaping (v3)
         if self.position == 1:
             unrealized = (row.close - self.entry_price) / self.entry_price
-            reward += unrealized * 0.1
-            reward -= max(0, -unrealized) * 0.2
+
+            # Keep a small incentive for profitable holds
+            reward += unrealized * 0.05
+
+            # Penalize drawdown
+            drawdown = max(0.0, -unrealized)
+
+            # Time-accelerating penalty: the longer you're down, the worse it gets
+            t = min(1.0, self.time_in_trade / MAX_TIME_NORM)
+            reward -= drawdown * (0.20 + LOSS_TIME_SCALE * t)
+
+            # Extra penalty for deeper losses (discourages "ride it to -2%")
+            reward -= (drawdown ** 2) * LOSS_QUADRATIC
+
+            # Small general holding cost (keep it small so it doesn't force churn)
             reward += HOLDING_COST
 
             self.time_in_trade += 1
+
 
         self.idx += 1
         if self.idx >= len(self.data) - 1:
