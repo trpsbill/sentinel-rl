@@ -1,19 +1,20 @@
-# Python
-__pycache__/
-*.pyc
+# ================================
+# Sentinel-RL generated artifacts
+# ================================
 
-# Data
-data/raw/*.csv
+# Trained PPO models
+models/*.zip
+
+# Raw and processed candle data
+data/raw/
 data/processed/
 
-# Models
-models/*.zip
-models/*.pt
-models/*.onnx
+# TensorBoard logs
+tb_logs/
 
-# Env
-.env
+# Evaluation outputs
+evaluation_equity_curve.jpg
 
-# Docker
-*.log
-
+# Python cache
+__pycache__/
+*.pyc
