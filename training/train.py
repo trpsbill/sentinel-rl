@@ -6,11 +6,11 @@ from stable_baselines3.common.monitor import Monitor
 
 from env.trading_env import TradingEnv
 
-DATA_PATH = "data/raw/btc_1m_1min_v1.csv"
+DATA_PATH = "data/raw/btc_1m_1min_v2.csv"
 MODEL_DIR = "models"
-MODEL_NAME = "ppo_trading_v1"
+MODEL_NAME = "ppo_trading_v3"
 
-TOTAL_TIMESTEPS = 300_000  # start small, increase later
+TOTAL_TIMESTEPS = 100_000  # start small, increase later
 
 
 def make_env():

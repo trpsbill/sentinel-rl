@@ -4,8 +4,8 @@ import matplotlib.pyplot as plt
 from stable_baselines3 import PPO
 from env.trading_env import TradingEnv
 
-DATA_PATH = "data/raw/btc_1m_1min_v1.csv"
-MODEL_PATH = "models/ppo_trading_v1.zip"
+DATA_PATH = "data/raw/btc_1m_1min_v2.csv"
+MODEL_PATH = "models/ppo_trading_v3.zip"
 OUTPUT_IMAGE = "evaluation_equity_curve.jpg"
 
 
